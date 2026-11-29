@@ -34,7 +34,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.69064, y: 0.69064, z: 0.69064}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -173,10 +173,10 @@ MonoBehaviour:
   datosInteractuables: {fileID: 4185187544419847989}
   estadoActual: 0
   tiempoAcumulado: 0
-  ingredienteRenderer: {fileID: 0}
-  materialCrudo: {fileID: 0}
-  materialCocinado: {fileID: 0}
-  materialQuemado: {fileID: 0}
+  ingredienteRenderer: {fileID: 8306426803803448125}
+  materialCrudo: {fileID: 2100000, guid: 583f8890092dd984a833d3b5af40e752, type: 2}
+  materialCocinado: {fileID: 2100000, guid: 01c850ac6e2a2514bb623efd5a3629cf, type: 2}
+  materialQuemado: {fileID: 2100000, guid: 1997123d0adf3be4bba0454134fba7a7, type: 2}
   isCooking: 0
 --- !u!114 &-5717240966098782950
 MonoBehaviour:

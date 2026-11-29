@@ -198,4 +198,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DispensadorDePorciones
   producto: {fileID: 228170762330032128}
-  prefabPorcion: {fileID: 0}
+  prefabPorcion: {fileID: 5560921433546862358, guid: d0ac77fe29493be47a23313fa1d85dc5, type: 3}

@@ -41,16 +41,10 @@ public class PickupObject : MonoBehaviour
         switch (currentState)
         {
             case PlacementState.EmptyHanded:
-
                 if (Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     TryPickUp();
                 }
-                else if (Mouse.current.rightButton.wasPressedThisFrame)
-                {
-                    TryRefillContainer();
-                }
-
                 break;
             case PlacementState.Holding:
                 Debug.Log("Holding");
@@ -119,16 +113,28 @@ public class PickupObject : MonoBehaviour
 
                     if (tacoDetectado != null)
                     {
-                        Collider tortillaCollider = tacoDetectado.GetComponent<Collider>(); //saca el collider de la tortilla
-                        float alturaTortilla = tortillaCollider.bounds.max.y; //para que no se clipee
+                        // Revisamos que la tortilla este orientada hacia arriba
+                        if (Vector3.Dot(tacoDetectado.transform.up, Vector3.up) < 0.9f)
+                        {
+                            canPlace = false;
+                        }
 
-                        float diferenciaAltura = alturaTortilla - pickedObjectCollider.bounds.min.y; //ok aqui basicamente esa funcion toma el punto de contacto del collider en lugar del pivote. Para que la carne no quede ni clipeada a la tortilla ni flotando
-                        Vector3 nuevaPosicion = pickedObject.transform.position;
+                        Collider tortillaCollider = tacoDetectado.GetComponent<Collider>();
 
-                        nuevaPosicion.y += diferenciaAltura; //le añadimos la diferencia a la nueva posicion
-                        pickedObject.transform.position = nuevaPosicion;
+                        Physics.SyncTransforms();
 
+                        // Calculamos la parte superior de la tortilla
+                        float alturaTortilla = tortillaCollider.bounds.max.y;
 
+                        // Calculamos la parte inferior del ingrediente
+                        float alturaIngrediente = pickedObjectCollider.bounds.min.y;
+
+                        // Ajustamos la posicion para que quede encima
+                        float diferenciaAltura = alturaTortilla - alturaIngrediente;
+
+                        pickedObject.transform.position += Vector3.up * diferenciaAltura;
+
+                        Physics.SyncTransforms();
                     }
 
                     UpdateMaterial(canPlace); // llamamos al metodo que tiene los materiales
@@ -177,6 +183,16 @@ public class PickupObject : MonoBehaviour
         if (raycastDetector.Hit())
         {
             RaycastHit hit = raycastDetector.GetHit(); // usando el raycast de RaycastDectector
+
+            // Revisamos si estamos interactuando con la tablet
+            Tablet tablet = hit.collider.GetComponentInParent<Tablet>();
+
+            if (tablet != null)
+            {
+                tablet.AbrirTablet();
+                return;
+            }
+
             CuttingBoard tabla = hit.collider.GetComponent<CuttingBoard>();
 
             if (tabla != null && !tabla.EstaDisponible()) //para que no se pueda recoger la tabla si esta ocupada
@@ -270,13 +286,21 @@ public class PickupObject : MonoBehaviour
 
         if (pickedObjectRb != null)
         {
-            pickedObjectRb.linearVelocity = Vector3.zero; //representa el cambio de la posicion, la velocidad en xyz ahora es 0
-            pickedObjectRb.angularVelocity = Vector3.zero;
+            if (!pickedObjectRb.isKinematic)
+            {
+                pickedObjectRb.linearVelocity = Vector3.zero;
+                pickedObjectRb.angularVelocity = Vector3.zero;
+            }
 
-            pickedObjectRb.isKinematic = true; //Controla si la fisica afecta al rb del objeto
+            pickedObjectRb.isKinematic = true;
+            pickedObjectRb.detectCollisions = false;
+        }
 
-            pickedObjectRb.detectCollisions = false;// Para que no mande a volar las otras cosas. Ya. ya me canse de que eso pase. 
+        TacoAssembly taco = pickedObject.GetComponent<TacoAssembly>();
 
+        if (taco != null)
+        {
+            taco.ActivarColisionesIngredientes(false);
         }
 
         pickedObject.transform.SetParent(handPoint);
@@ -296,6 +320,14 @@ public class PickupObject : MonoBehaviour
             pickedObjectRb.isKinematic = false; //reactivamos las fisicas del objeto para que se caiga
             pickedObjectRb.detectCollisions = true;
         }
+
+        TacoAssembly taco = pickedObject.GetComponent<TacoAssembly>();
+
+        if (taco != null)
+        {
+            taco.ActivarColisionesIngredientes(true);
+        }
+
         pickedObject = null;
         pickedObjectRb = null; //Para que el codigo no se quede con la informacion
         pickedObjectCollider = null;
@@ -331,8 +363,16 @@ public class PickupObject : MonoBehaviour
             {
                 continue;
             }
+            if (collider.transform.IsChildOf(pickedObject.transform))
+            {
+                continue;
+            }
 
             TacoAssembly taco = collider.GetComponent<TacoAssembly>();
+            if (taco != null && pickedObject.GetComponent<TacoAssembly>() != null)
+            {
+                return false;
+            }
 
             if (taco != null && datosInteractuables != null && datosInteractuables.ObtenerDatos() is IngredientData)
             {
@@ -402,6 +442,14 @@ public class PickupObject : MonoBehaviour
                 comalDetectado.ColocarIngrediente(ingrediente);
             }
         }
+
+        TacoAssembly taco = pickedObject.GetComponent<TacoAssembly>();
+
+        if (taco != null)
+        {
+            taco.ActivarColisionesIngredientes(true);
+        }
+
         pickedObjectRenderer.material = originalMaterial;
         pickedObject = null;
         pickedObjectRb = null;
@@ -474,27 +522,6 @@ public class PickupObject : MonoBehaviour
 
     #endregion
 
-    #region Contenedor e inventario
-
-    private void TryRefillContainer()
-    {
-        if (!raycastDetector.Hit()) //si no hay nada
-        {
-            return;
-        }
-
-        RaycastHit hit = raycastDetector.GetHit(); //referenciamos el raycastDetector
-
-        IngredientContainer recipiente = hit.collider.GetComponent<IngredientContainer>();
-
-        if (recipiente != null)
-        {
-            recipiente.RellenarRecipiente();
-        }
-
-    }
-
-    #endregion
 
     #region Armado de Tacos
 

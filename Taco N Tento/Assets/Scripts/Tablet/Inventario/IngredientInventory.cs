@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 public class IngredientInventory : MonoBehaviour
@@ -7,6 +8,8 @@ public class IngredientInventory : MonoBehaviour
     [SerializeField] private IngredientData ingrediente;
 
     private Dictionary<IngredientData, int> ingredients = new Dictionary<IngredientData, int>();
+
+    public event Action InventarioActualizado;
 
     public void AgregarIngredientes(IngredientData ingrediente, int cantidad)
     {
@@ -25,6 +28,8 @@ public class IngredientInventory : MonoBehaviour
         {
             ingredients.Add(ingrediente, cantidad); //pues lo agrega 
         }
+
+        InventarioActualizado?.Invoke();
 
     }
 
@@ -57,6 +62,8 @@ public class IngredientInventory : MonoBehaviour
         }
 
         ingredients[ingrediente] -= cantidad;
+
+        InventarioActualizado?.Invoke();
         return true;
 
     }

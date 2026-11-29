@@ -4,6 +4,7 @@ using UnityEngine;
 public class IngredientData : ScriptableObject
 {
     [SerializeField] private string Nombre;
+    [SerializeField] private string NombreCorto;
     [SerializeField] private float Precio;
     [SerializeField] private string Descripcion;
     [SerializeField] private Sprite Icono;
@@ -37,4 +38,20 @@ public class IngredientData : ScriptableObject
     {
         return Icono;
     }
+
+    public GameObject ObtenerModelo()
+    {
+        return Modelo;
+    }
+
+    public string ObtenerNombreCorto()
+    {
+        if (string.IsNullOrEmpty(NombreCorto))
+        {
+            return Nombre;
+        }
+
+        return NombreCorto;
+    }
+
 }

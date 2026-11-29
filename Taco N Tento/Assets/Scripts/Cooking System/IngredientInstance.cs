@@ -89,7 +89,7 @@ public class IngredientInstance : MonoBehaviour
 
         isCooking = true;
 
-        if (estadoActual != EstadoIngrediente.SinPreparar) //si el ingrediente ya esta cocinado o quemado
+        if (estadoActual == EstadoIngrediente.SinPreparar) //si el ingrediente ya esta cocinado o quemado
         {
             
         estadoActual = EstadoIngrediente.EnPreparacion; //cambiamos el estado a en preparacion

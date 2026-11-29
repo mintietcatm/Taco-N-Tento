@@ -50,6 +50,17 @@ public class ItemNameHUD : MonoBehaviour
 
                 InteractableData datosInteractuables = hit.collider.gameObject.GetComponent<InteractableData>();
 
+                // Revisamos si estamos apuntando a un taco armado
+                TacoAssembly taco = hit.collider.GetComponentInParent<TacoAssembly>();
+
+                if (taco != null && taco.TieneIngredientes())
+                {
+                    ItemNameTxt.text = taco.ObtenerNombreTaco();
+                    InteractionHint.text = "[Click Izq] Interactuar";
+
+                    return;
+                }
+
                 if (datosInteractuables != null)
                 {
                     ItemNameTxt.text = datosInteractuables.ObtenerNombre();

@@ -197,5 +197,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2195ccb8da9d4ac40bdd7cdc10b66a76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DispensadorDePorciones
-  producto: {fileID: 0}
-  prefabPorcion: {fileID: 0}
+  producto: {fileID: 3677862988781823379}
+  prefabPorcion: {fileID: 50577053407998225, guid: d11c34a9f01dfc0468000063c95d50ab, type: 3}

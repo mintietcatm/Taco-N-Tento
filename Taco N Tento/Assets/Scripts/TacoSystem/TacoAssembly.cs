@@ -21,6 +21,13 @@ public class TacoAssembly : MonoBehaviour
         }
         ingredientes.Add(ingrediente);
         porcionesAgregadas.Add(porcion);
+
+        // Hacemos que la porcion sea hija de la tortilla
+        porcion.transform.SetParent(transform, true);
+
+        Debug.Log("Ingrediente agregado: " + ingrediente.ObtenerNombre());
+        Debug.Log("Ingredientes en el taco: " + ingredientes.Count);
+
     }
 
     public void QuitarIngrediente(GameObject porcion)
@@ -36,5 +43,98 @@ public class TacoAssembly : MonoBehaviour
         porcionesAgregadas.RemoveAt(Indice);
     }
 
+    public List<IngredientData> ObtenerIngredientes()
+    {
+        return new List<IngredientData>(ingredientes);
+    }
+
+    public IngredientData ObtenerBase()
+    {
+        return GetComponent<IngredientInstance>().ObtenerIngrediente();
+    }
+
+    public bool EstaBienPreparado()
+    {
+        IngredientInstance tortilla = GetComponent<IngredientInstance>();
+
+        if (tortilla.ObtenerEstado() != EstadoIngrediente.Listo)
+            return false;
+
+        foreach (GameObject porcion in porcionesAgregadas)
+        {
+            IngredientInstance instancia = porcion.GetComponent<IngredientInstance>();
+
+            if (instancia == null) return false;
+
+            if (instancia.ObtenerIngrediente().ObtenerRequiereCoccion())
+            {
+                if (instancia.ObtenerEstado() != EstadoIngrediente.Listo)
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    public void ActivarColisionesIngredientes(bool activar)
+    {
+        foreach (GameObject porcion in porcionesAgregadas)
+        {
+            Rigidbody rb = porcion.GetComponent<Rigidbody>();
+
+            if (rb != null)
+            {
+                rb.detectCollisions = activar;
+            }
+        }
+    }
+
+    public bool TieneIngredientes()
+    {
+        return ingredientes.Count > 0;
+    }
+
+    public Dictionary<IngredientData, int> ObtenerCantidadDeIngredientes()
+    {
+        Dictionary<IngredientData, int> cantidades =
+            new Dictionary<IngredientData, int>();
+
+        foreach (IngredientData ingrediente in ingredientes)
+        {
+            if (cantidades.ContainsKey(ingrediente))
+            {
+                cantidades[ingrediente]++;
+            }
+            else
+            {
+                cantidades.Add(ingrediente, 1);
+            }
+        }
+
+        return cantidades;
+    }
+
+    public string ObtenerNombreTaco()
+    {
+        string nombreTaco = "Taco de " + ObtenerBase().ObtenerNombreCorto();
+
+        List<string> contenido = new List<string>();
+
+        foreach (var item in ObtenerCantidadDeIngredientes())
+        {
+            contenido.Add(item.Key.ObtenerNombreCorto() + " x" + item.Value);
+        }
+
+        return nombreTaco + " [" + string.Join(", ", contenido) + "]";
+    }
+
+
+    [ContextMenu("Comprobar taco")]
+    private void ComprobarTaco()
+    {
+        Debug.Log("Base: " + ObtenerBase().ObtenerNombre());
+        Debug.Log("Cantidad de ingredientes: " + ingredientes.Count);
+        Debug.Log("Bien preparado: " + EstaBienPreparado());
+    }
 
 }

@@ -7,14 +7,24 @@ public class IngredientContainer : MonoBehaviour
     [SerializeField] private int cantidadActual = 0;
 
     [SerializeField] private IngredientInventory inventario;
-    [SerializeField] private GameObject prefabPorcion;
+  
+
+    //bool para checar si el contenedor puede recibir un ingrediente
+    public bool PuedeRecibirIngrediente(IngredientData ingrediente)
+    {
+        if (ingrediente == null) return false;
+
+        if (cantidadActual >= capacidadMaxima) return false;
+
+        if (cantidadActual == 0) return true;
+
+        return ingredienteActual == ingrediente;
+    }
 
     public int ObtenerCantidadActual()
     {
         return cantidadActual;
     }
-
-   
 
     public int ObtenerCapacidadMaxima()
     {
@@ -23,19 +33,12 @@ public class IngredientContainer : MonoBehaviour
 
     public bool AgregarPorcion(IngredientData ingrediente)
     {
-        if (ingrediente != ingredienteActual)
-        {
-            return false;
-        }
+        if (!PuedeRecibirIngrediente(ingrediente)) return false;
 
-        if (cantidadActual >= capacidadMaxima)
-        {
-            return false;
-        }
-
+        ingredienteActual = ingrediente;
         cantidadActual++;
+
         return true;
-     
     }
 
     public IngredientData ObtenerIngredienteActual()
@@ -51,52 +54,55 @@ public class IngredientContainer : MonoBehaviour
         }
 
         cantidadActual--;
+
+        if (cantidadActual == 0)
+        {
+            ingredienteActual = null;
+        }
+
         return true;
 
     }
 
-    public bool RellenarRecipiente()
+    public bool RellenarRecipiente(IngredientData ingrediente)
     {
-        if (inventario == null || ingredienteActual == null) //si no existen las referencias
-        {
-            return false;
-        }
+        if (inventario == null) return false; //si no existen las referencias
+
+        if (!PuedeRecibirIngrediente(ingrediente)) return false;
 
         int espacioDisponible = capacidadMaxima - cantidadActual; //self explanatory xd
 
-        int cantidadInventario = inventario.ObtenerCantidad(ingredienteActual); //revisamos cuantos ingredientes hay en el inventario
+        int cantidadInventario = inventario.ObtenerCantidad(ingrediente); //revisamos cuantos ingredientes hay en el inventario
 
         int cantidadATransferir = Mathf.Min(espacioDisponible, cantidadInventario); //mathf.min es para elegir la cantidad menor entre las dos
 
-        if (cantidadATransferir <= 0) //si es menor o igual a 0 pues no se transfiere nada
-        {
-            return false;
-        }
+        if (cantidadATransferir <= 0) return false;//si es menor o igual a 0 pues no se transfiere nada
 
-        if (inventario.RetirarIngredientes(ingredienteActual, cantidadATransferir))
+        if (inventario.RetirarIngredientes(ingrediente, cantidadATransferir))
         {
-            cantidadActual += cantidadATransferir; // += es lo mismo q poner dq. + se lo agrega al valor
+            ingredienteActual = ingrediente;
+            cantidadActual += cantidadATransferir;
+
             return true;
         }
+
         return false;
     }
 
-    public GameObject ExtraerPorcion() //metodo tipo GameObject devuelve un GameObject
+    public GameObject ExtraerPorcion()
     {
-        if (prefabPorcion == null)
-        {
-            return null;
-        }
+        if (ingredienteActual == null) return null;
 
-        if (!RetirarPorcion())
-        {
-            return null;
-        }
+        GameObject prefab = ingredienteActual.ObtenerModelo();
 
-        GameObject porcion = Instantiate(prefabPorcion);
+        if (prefab == null) return null;
+
+        if (!RetirarPorcion()) return null;
+
+        GameObject porcion = Instantiate(prefab);
+
         return porcion;
     }
-
 
     //PRUEBA. BORRAR DESPUES
     [ContextMenu("Probar agregar porcion")]
