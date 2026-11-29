@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 1d45661e626e43e4ea9c504dcf124270, type: 3}
   m_Name: TacoResMaiz
-  m_EditorClassIdentifier: Assembly-CSharp::TacoRecepieData/TacoRecipeData
+  m_EditorClassIdentifier: Assembly-CSharp::TacoRecipeData
   Nombre: "Taco de Res (Ma\xEDz)"
   Tortilla: {fileID: 11400000, guid: d8db72c82d62f2b4ba816ae6f5d833c4, type: 2}
   Ingredientes:

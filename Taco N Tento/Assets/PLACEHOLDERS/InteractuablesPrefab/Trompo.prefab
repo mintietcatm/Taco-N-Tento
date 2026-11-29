@@ -13,6 +13,9 @@ GameObject:
   - component: {fileID: 7662634286710861516}
   - component: {fileID: 2176318679772307395}
   - component: {fileID: 5993486288722606049}
+  - component: {fileID: 7012435326874908920}
+  - component: {fileID: 7784606203963713146}
+  - component: {fileID: 7480492526858123499}
   m_Layer: 0
   m_Name: Trompo
   m_TagString: Interactuable
@@ -128,3 +131,44 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -2481235075514321316, guid: 41dd613f36b8dec4687c4a2fca8182eb, type: 3}
+--- !u!114 &7012435326874908920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7008734283559799520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8245084e86a80354db70b7aaec912f48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProductInstance
+  datosInteractuables: {fileID: 2176318679772307395}
+  cantidadRestante: 120
+--- !u!114 &7784606203963713146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7008734283559799520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2195ccb8da9d4ac40bdd7cdc10b66a76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DispensadorDePorciones
+  producto: {fileID: 7012435326874908920}
+  prefabPorcion: {fileID: 7860959341638573063, guid: 676ee6284e5cd094481899eb37aa50bf, type: 3}
+--- !u!114 &7480492526858123499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7008734283559799520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6fdc98de09b093418799f0f606fbc91, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnflacadorDeTrompo
+  producto: {fileID: 7012435326874908920}

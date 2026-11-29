@@ -14,6 +14,10 @@ public class PickupObject : MonoBehaviour
     private InteractableData datosInteractuables = null;
     private TacoAssembly tacoDetectado = null;
 
+    private DeliveryStation entregaDetectada = null; //plato de entrega
+
+    private TrashCan basuraDetectada = null; //bote de basura
+
     private CuttingBoard tablaDetectada = null;
     float alturaFinal;
 
@@ -78,11 +82,32 @@ public class PickupObject : MonoBehaviour
                     pickedObject.transform.position = hit.point + Vector3.up * alturaDesdePivote;
                     tablaDetectada = hit.collider.GetComponent<CuttingBoard>(); //si es una tabla
                     comalDetectado = hit.collider.GetComponent<CookingStation>(); //si es un comal
+                    entregaDetectada = hit.collider.GetComponent<DeliveryStation>(); //si es un plato
+                    basuraDetectada = hit.collider.GetComponent<TrashCan>(); //si es un bote de basura
 
                     Debug.Log("Detectando " + hit.collider.gameObject.name);
 
                     bool canPlace = CheckCollisions(hit); // llamamos al metodo que revisa los colliders
 
+                    // Revisamos si el objeto se puede tirar
+                    if (basuraDetectada != null)
+                    {
+                        if (!basuraDetectada.PuedeDesechar(pickedObject))
+                        {
+                            canPlace = false;
+                        }
+                    }
+
+                    // En el plato solamente podemos colocar tacos armados
+                    if (entregaDetectada != null)
+                    {
+                        TacoAssembly taco = pickedObject.GetComponent<TacoAssembly>();
+
+                        if (taco == null || !taco.TieneIngredientes())
+                        {
+                            canPlace = false;
+                        }
+                    }
 
                     Debug.Log("Colocar:" + canPlace);
 
@@ -151,6 +176,10 @@ public class PickupObject : MonoBehaviour
                 else
                 {
                     tablaDetectada = null;
+                    comalDetectado = null;
+                    entregaDetectada = null;
+                    tacoDetectado = null;
+                    basuraDetectada = null;
                 }
 
                 break;
@@ -451,6 +480,28 @@ public class PickupObject : MonoBehaviour
         }
 
         pickedObjectRenderer.material = originalMaterial;
+
+        // Revisamos si estamos entregando un taco
+        if (entregaDetectada != null)
+        {
+            TacoAssembly tacoEntregado = pickedObject.GetComponent<TacoAssembly>();
+
+            if (tacoEntregado != null)
+            {
+                entregaDetectada.EntregarTaco(tacoEntregado);
+            }
+        }
+
+        entregaDetectada = null;
+
+        // tiramos el objeto si se coloco en la basura
+        if (basuraDetectada != null)
+        {
+            basuraDetectada.DesecharObjeto(pickedObject);
+        }
+
+        basuraDetectada = null;
+
         pickedObject = null;
         pickedObjectRb = null;
         pickedObjectCollider = null;

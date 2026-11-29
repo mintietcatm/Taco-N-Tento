@@ -18,6 +18,8 @@ public class IngredientInstance : MonoBehaviour
 
     [SerializeField] private bool isCooking = false;
 
+    private bool estaEnComal; //para que la barrita no desaparezca cuando se quema el ingrediente. 
+
     private void Awake()
     {
         if (datosInteractuables == null) //si no hay datos interactuables
@@ -87,6 +89,7 @@ public class IngredientInstance : MonoBehaviour
             return false;
         }
 
+        estaEnComal = true;
         isCooking = true;
 
         if (estadoActual == EstadoIngrediente.SinPreparar) //si el ingrediente ya esta cocinado o quemado
@@ -102,11 +105,48 @@ public class IngredientInstance : MonoBehaviour
     public void DetenerCoccion()
     {
         isCooking = false;
+        estaEnComal = false;
 
         if (estadoActual == EstadoIngrediente.EnPreparacion)
         {
             estadoActual = EstadoIngrediente.SinPreparar;
         }
+    }
+
+    public bool EstaEnComal()
+    {
+        return estaEnComal;
+    }
+
+    #endregion
+
+    #region Barrita de Progreso
+
+    public float ObtenerProgresoCoccion()
+    {
+        return Mathf.Clamp01(
+            tiempoAcumulado / ingrediente.ObtenerTiempoCoccion());
+    }
+
+    public float ObtenerProgresoQuemado()
+    {
+        float tiempoCoccion = ingrediente.ObtenerTiempoCoccion();
+        float tiempoQuemado = ingrediente.ObtenerTiempoQuemado();
+
+        return Mathf.Clamp01(
+            (tiempoAcumulado - tiempoCoccion) /
+            (tiempoQuemado - tiempoCoccion));
+    }
+
+    public bool EstaCocinando()
+    {
+        return isCooking;
+    }
+
+    public bool RequiereCoccion()
+    {
+        return ingrediente != null &&
+            ingrediente.ObtenerRequiereCoccion();
     }
 
     #endregion
