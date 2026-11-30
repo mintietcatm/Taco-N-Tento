@@ -28,6 +28,50 @@ public class RaycastDetector : MonoBehaviour
 
     }
 
+    // Detectamos cualquier superficie fisica para que no parezca que el objeto desaparece cuando lo estamos colocando
+    public bool DetectPlacementSurface(Transform objetoIgnorado,
+        out RaycastHit surfaceHit)
+    {
+        RaycastHit[] impactos = Physics.RaycastAll(
+            playerCamera.transform.position,
+            playerCamera.transform.forward,
+            detectionDistance,
+            Physics.AllLayers,
+            QueryTriggerInteraction.Ignore);
+
+        surfaceHit = default;
+        float distanciaMinima = float.MaxValue;
+        bool encontrado = false;
+
+        foreach (RaycastHit impacto in impactos)
+        {
+            // Ignoramos el objeto que estamos colocando
+            if (impacto.collider.transform.IsChildOf(objetoIgnorado))
+                continue;
+
+            // Ignoramos los colliders del jugador
+            if (impacto.collider.transform.IsChildOf(playerCamera.transform.root))
+                continue;
+
+            if (impacto.distance < distanciaMinima)
+            {
+                distanciaMinima = impacto.distance;
+                surfaceHit = impacto;
+                encontrado = true;
+            }
+        }
+
+        return encontrado;
+    }
+
+    // Posicion de la previsualizacion cuando no detectamos nada
+    public Vector3 ObtenerPuntoMaximo()
+    {
+        return playerCamera.transform.position +
+            playerCamera.transform.forward * detectionDistance;
+    }
+
+
     public bool Hit() //bool si tocamos algo
     {
         return detected;

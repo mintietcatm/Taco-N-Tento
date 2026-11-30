@@ -75,8 +75,25 @@ public class PickupObject : MonoBehaviour
                 RotateObject();
                 RaycastHit hit;
 
-                if (raycastDetector.DetectSurface(placeableLayer, out hit))
+                if (raycastDetector.DetectPlacementSurface(pickedObject.transform, out hit))
                 {
+
+                    // Permitimos seguir armando tacos sobre las tortillas
+                    TacoAssembly tacoApuntado =
+                        hit.collider.GetComponentInParent<TacoAssembly>();
+
+                    if (tacoApuntado != null &&
+                        pickedObject.GetComponent<TacoAssembly>() == null &&
+                        datosInteractuables != null &&
+                        datosInteractuables.ObtenerDatos() is IngredientData)
+                    {
+                        if (raycastDetector.DetectSurface(
+                            placeableLayer, out RaycastHit superficie))
+                        {
+                            hit = superficie;
+                        }
+                    }
+
                     float alturaDesdePivote = (pickedObjectCollider.size.y / 2f - pickedObjectCollider.center.y) * pickedObject.transform.lossyScale.y;
 
                     pickedObject.transform.position = hit.point + Vector3.up * alturaDesdePivote;
@@ -87,7 +104,14 @@ public class PickupObject : MonoBehaviour
 
                     Debug.Log("Detectando " + hit.collider.gameObject.name);
 
-                    bool canPlace = CheckCollisions(hit); // llamamos al metodo que revisa los colliders
+                    // Revisamos si la superficie permite colocar objetos
+                    bool superficieValida =
+                        (placeableLayer.value & (1 << hit.collider.gameObject.layer)) != 0;
+
+                    // Revisamos los colliders
+                    bool canPlace = CheckCollisions(hit) && superficieValida;
+
+                    //bool canPlace = CheckCollisions(hit); // llamamos al metodo que revisa los colliders
 
                     // Revisamos si el objeto se puede tirar
                     if (basuraDetectada != null)
@@ -180,6 +204,11 @@ public class PickupObject : MonoBehaviour
                     entregaDetectada = null;
                     tacoDetectado = null;
                     basuraDetectada = null;
+
+                    // seguimos mostrando el objeto aunque no haya superficie
+                    pickedObject.transform.position =
+                        raycastDetector.ObtenerPuntoMaximo();
+                    UpdateMaterial(false);
                 }
 
                 break;
@@ -245,7 +274,7 @@ public class PickupObject : MonoBehaviour
                 return; //se termina TryPickUp para que no se agarre el empaque. 
             }
 
-           
+
             IngredientContainer recipiente = hit.collider.GetComponent<IngredientContainer>(); //buscamos el script del contenedor para checar si es un contenedor
 
             if (recipiente != null)
