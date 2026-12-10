@@ -31,7 +31,7 @@ public class PickupObject : MonoBehaviour
     [SerializeField] private RaycastDetector raycastDetector; //referenciamos el raycast de RaycastDetector para no tener que hacer otro aqui
     [SerializeField] private float rotationVal = 15f;
 
-
+    [SerializeField] private DeliveryZone zonaDeDescarga;
 
 
     private void Awake()
@@ -45,9 +45,20 @@ public class PickupObject : MonoBehaviour
         switch (currentState)
         {
             case PlacementState.EmptyHanded:
+                // caja
+                if (Keyboard.current.eKey.wasPressedThisFrame)
+                {
+                    TryUnloadBox();
+                    break;
+                }
                 if (Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     TryPickUp();
+                }
+                // agarrar dispensadores completos con click derecho
+                if (Mouse.current.rightButton.wasPressedThisFrame)
+                {
+                    TryPickUpDispenser();
                 }
                 break;
             case PlacementState.Holding:
@@ -242,6 +253,26 @@ public class PickupObject : MonoBehaviour
         {
             RaycastHit hit = raycastDetector.GetHit(); // usando el raycast de RaycastDectector
 
+            // Revisamos si estamos interactuando con un cliente
+            Customer cliente = hit.collider.GetComponentInParent<Customer>();
+
+            if (cliente != null)
+            {
+                cliente.Interactuar();
+                return;
+            }
+
+
+            // Revisamos si estamos interactuando con el camion
+            DeliveryTruck camion =
+                hit.collider.GetComponentInParent<DeliveryTruck>();
+
+            if (camion != null)
+            {
+                camion.EntregarCaja();
+                return;
+            }
+
             // Revisamos si estamos interactuando con la tablet
             Tablet tablet = hit.collider.GetComponentInParent<Tablet>();
 
@@ -297,6 +328,27 @@ public class PickupObject : MonoBehaviour
             Debug.Log(hit.collider.gameObject.name);
 
         }
+    }
+
+    private void TryPickUpDispenser()
+    {
+        if (!raycastDetector.Hit())
+            return;
+
+        RaycastHit hit = raycastDetector.GetHit();
+
+        // Revisamos si estamos apuntando a un dispensador
+        DispensadorDePorciones dispensador =
+            hit.collider.GetComponent<DispensadorDePorciones>();
+
+        if (dispensador == null)
+            return;
+
+        // Revisamos si podemos recoger el paquete
+        if (dispensador.GetComponent<Pickupable>() == null)
+            return;
+
+        PickUp(dispensador.gameObject);
     }
 
     private void PickUp(GameObject objectToPickUp)
@@ -405,13 +457,23 @@ public class PickupObject : MonoBehaviour
         tacoDetectado = null; //limpiamos referencia
         Vector3 overlapCenter = pickedObject.transform.TransformPoint(pickedObjectCollider.center); //Donde esta el centro en coordenadas del mundo (por eso Vector3) 
         Vector3 halfExtents = Vector3.Scale(pickedObjectCollider.size, pickedObject.transform.lossyScale) / 2; //lossyScale considera la escala aproximada final en el mundo, no de los padres
+       // tolerancia para colocar objetos cerca de otras superficies 
+        halfExtents *= 0.98f;
 
-        Collider[] overlaps = Physics.OverlapBox(overlapCenter, halfExtents, pickedObject.transform.rotation);
+        Physics.SyncTransforms();
+
+        //Collider[] overlaps = Physics.OverlapBox(overlapCenter, halfExtents, pickedObject.transform.rotation);
+        Collider[] overlaps = Physics.OverlapBox(overlapCenter, halfExtents, pickedObject.transform.rotation, Physics.AllLayers, QueryTriggerInteraction.Ignore);
 
         //FOREACH DEL COLLIDER 
 
         foreach (Collider collider in overlaps) // FOR EACH por cada COLLIDER elemento de tipo Collider durante esta vuelta COLLIDER le voy a llamar collider IN  dentro del array
         {
+            // Ignoramos los colliders del jugador
+            if (collider.transform.IsChildOf(transform.root))
+            {
+                continue;
+            }
             if (collider == pickedObjectCollider)
             {
                 continue; //continue literalmente le dice al codigo que siga avanzando
@@ -551,6 +613,14 @@ public class PickupObject : MonoBehaviour
     private void StartPlacing()
     {
         pickedObject.transform.SetParent(null);
+
+        //rotacion horizonta
+        float rotacionY = pickedObject.transform.eulerAngles.y;
+
+        //para que no se pogna igual que la camara
+        pickedObject.transform.rotation = Quaternion.Euler(0, rotacionY, 0);
+
+
         currentState = PlacementState.Placing;
     }
 
@@ -619,7 +689,30 @@ public class PickupObject : MonoBehaviour
     }
 
     #endregion
+    #region Descarga de productos
 
+    private bool TryUnloadBox()
+    {
+        if (!raycastDetector.Hit())
+            return false;
+
+        RaycastHit hit = raycastDetector.GetHit();
+
+        DeliveryBox caja =
+            hit.collider.GetComponentInParent<DeliveryBox>();
+
+        // Revisamos si estamos apuntando a una caja
+        if (caja == null)
+            return false;
+
+        if (zonaDeDescarga == null)
+            return false;
+
+        // Intentamos descargarla al inventario
+        return zonaDeDescarga.DescargarCaja(caja);
+    }
+
+    #endregion
 }
 
 

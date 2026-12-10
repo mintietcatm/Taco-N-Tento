@@ -18,25 +18,37 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private Transform contentContenedores;
     [SerializeField] private TextMeshProUGUI ingredienteSeleccionadoTxt;
 
+    [Header("Inventario de productos")]
+    [SerializeField] private ProductInventory inventarioProductos;
+    [SerializeField] private GameObject botonRetirarProducto;
+    [SerializeField] private Transform puntoSalidaProductos;
+
     private IngredientData ingredienteSeleccionado;
+    private ProductData productoSeleccionado;
 
     private void OnEnable()
     {
         inventario.InventarioActualizado += ActualizarInventario;
+        inventarioProductos.InventarioActualizado += ActualizarInventario;
+
         ActualizarInventario();
 
         ingredienteSeleccionado = null;
+        productoSeleccionado = null;
+
         botonMoverAContenedor.SetActive(false);
+        botonRetirarProducto.SetActive(false);
         panelContenedores.SetActive(false);
     }
 
     private void OnDisable()
     {
         inventario.InventarioActualizado -= ActualizarInventario;
+        inventarioProductos.InventarioActualizado -= ActualizarInventario;
     }
+
     public void ActualizarInventario()
     {
-
         Debug.Log("inventario actualizado");
 
         foreach (Transform child in content)
@@ -56,6 +68,19 @@ public class InventoryUI : MonoBehaviour
 
             nuevaFila.ConfigurarItem(item.Key, item.Value, this);
         }
+
+        // Mostramos tambien los productos sin preparar
+        Dictionary<ProductData, int> productos =
+            inventarioProductos.ObtenerInventario();
+
+        foreach (var item in productos)
+        {
+            if (item.Value <= 0) continue;
+
+            InventoryItemUI nuevaFila = Instantiate(prefabItem, content);
+
+            nuevaFila.ConfigurarProducto(item.Key, item.Value, this);
+        }
     }
 
     public void SeleccionarIngrediente(IngredientData ingrediente)
@@ -63,8 +88,10 @@ public class InventoryUI : MonoBehaviour
         if (ingrediente == null) return;
 
         ingredienteSeleccionado = ingrediente;
+        productoSeleccionado = null;
 
         botonMoverAContenedor.SetActive(true);
+        botonRetirarProducto.SetActive(false);
 
         Debug.Log("Seleccionaste: " + ingrediente.ObtenerNombre());
     }
@@ -76,9 +103,7 @@ public class InventoryUI : MonoBehaviour
         if (inventario.ObtenerCantidad(ingredienteSeleccionado) <= 0)
             return;
 
-        ingredienteSeleccionadoTxt.text =
-            ingredienteSeleccionado.ObtenerNombre();
-
+        ingredienteSeleccionadoTxt.text = ingredienteSeleccionado.ObtenerNombre();
         panelContenedores.SetActive(true);
 
         MostrarContenedoresDisponibles();
@@ -127,4 +152,51 @@ public class InventoryUI : MonoBehaviour
             botonMoverAContenedor.SetActive(false);
         }
     }
+
+    #region Productos sin preparar
+
+    public void SeleccionarProducto(ProductData producto)
+    {
+        if (producto == null) return;
+
+        productoSeleccionado = producto;
+        ingredienteSeleccionado = null;
+
+        botonMoverAContenedor.SetActive(false);
+        botonRetirarProducto.SetActive(true);
+
+        CerrarSeleccionContenedores();
+
+        Debug.Log("Seleccionaste: " + producto.ObtenerNombre());
+    }
+
+    public void RetirarProducto()
+    {
+        if (productoSeleccionado == null)
+            return;
+
+        if (puntoSalidaProductos == null)
+            return;
+
+        GameObject prefab = productoSeleccionado.ObtenerModelo();
+
+        if (prefab == null)
+        {
+            Debug.Log("no tiene prefab asignado!!!!!!!!!!!");
+            return;
+        }
+
+        // quitamos una unidad del inventario
+        if (!inventarioProductos.RetirarProductos(productoSeleccionado, 1))
+            return;
+
+        // spawneamos el producto fisico dentro del carrito
+        Instantiate(prefab, puntoSalidaProductos.position, puntoSalidaProductos.rotation);
+        Debug.Log("Retiraste: " + productoSeleccionado.ObtenerNombre());
+
+        productoSeleccionado = null;
+        botonRetirarProducto.SetActive(false);
+    }
+
+    #endregion
 }

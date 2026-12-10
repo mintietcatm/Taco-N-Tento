@@ -4,7 +4,6 @@ using TMPro;
 
 public class InventoryItemUI : MonoBehaviour
 {
-
     // este script lo unico que hace es asignar el icono nombre y cantidad de los ingredientes
     [Header("Referencias UI")]
     [SerializeField] private Image itemIcon;
@@ -13,6 +12,7 @@ public class InventoryItemUI : MonoBehaviour
     [SerializeField] private Button botonItem;
 
     private IngredientData ingredienteAsignado;
+    private ProductData productoAsignado;
     private InventoryUI inventoryUI;
 
     public void ConfigurarItem(IngredientData ingrediente, int cantidad, InventoryUI interfaz)
@@ -30,10 +30,29 @@ public class InventoryItemUI : MonoBehaviour
         botonItem.onClick.AddListener(SeleccionarIngrediente);
     }
 
+    // ponemos la fila para mostrar un producto sin preparar
+    public void ConfigurarProducto(ProductData producto, int cantidad, InventoryUI interfaz)
+    {
+        if (producto == null) return;
+
+        productoAsignado = producto;
+        inventoryUI = interfaz;
+
+        itemIcon.sprite = producto.ObtenerIcono();
+        itemName.text = producto.ObtenerNombre();
+        itemQuantity.text = "x" + cantidad;
+
+        botonItem.onClick.RemoveAllListeners();
+        botonItem.onClick.AddListener(SeleccionarProducto);
+    }
+
     private void SeleccionarIngrediente()
     {
         inventoryUI.SeleccionarIngrediente(ingredienteAsignado);
     }
 
-
+    private void SeleccionarProducto()
+    {
+        inventoryUI.SeleccionarProducto(productoAsignado);
+    }
 }

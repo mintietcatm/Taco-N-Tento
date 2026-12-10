@@ -5,6 +5,7 @@ public class ProductData : ScriptableObject
 {
     [SerializeField] private string Nombre;
     [SerializeField] private float Precio;
+    [TextArea(3, 5)]
     [SerializeField] private string Descripcion;
     [SerializeField] private Sprite Icono;
     [SerializeField] TipoDeProducto productoActual;
@@ -31,5 +32,19 @@ public class ProductData : ScriptableObject
     public bool ObtenerSePuedeCortar()
     {
         return SePuedeCortar;
+    }
+        public float ObtenerPrecio()
+    {
+        return Precio;
+    }
+
+    public Sprite ObtenerIcono()
+    {
+        return Icono;
+    }
+
+    public GameObject ObtenerModelo()
+    {
+        return Modelo;
     }
 }

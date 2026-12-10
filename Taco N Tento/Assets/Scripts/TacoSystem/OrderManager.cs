@@ -8,31 +8,43 @@ public class OrderManager : MonoBehaviour
     [SerializeField] private TacoManager tacoManager;
     [SerializeField] private TacoRecipeData pedidoActual;
     [SerializeField] private List<TacoRecipeData> recetasDisponibles;
-    [SerializeField] private float dineroActual = 0;
+    //[SerializeField] private float dineroActual = 0;
+    [SerializeField] private MoneyManager moneyManager;
+
+    private Customer clienteActual;
 
     // Interfaz de pedidos PLACEHOLDER!!!!! El final NO va a estar en UI, estara en un lugar fisico
     [SerializeField] private TextMeshProUGUI pedidoActualTxt;
-    [SerializeField] private TextMeshProUGUI dineroActualTxt;
+    //[SerializeField] private TextMeshProUGUI dineroActualTxt;
     [SerializeField] private TextMeshProUGUI resultadoPedidoTxt;
     private Coroutine rutinaMensaje;
 
     private void Start()
     {
         resultadoPedidoTxt.text = "";
-        GenerarPedido();
+
+        // Empezamos sin ningun pedido
+        pedidoActual = null;
+
+        ActualizarHUD();
     }
 
-    private void GenerarPedido()
+    public bool AceptarPedido(Customer cliente)
     {
-        if (recetasDisponibles.Count == 0)
-            return;
+        if (cliente == null || pedidoActual != null)
+            return false;
 
-        int indice = Random.Range(0, recetasDisponibles.Count);
+        if (cliente.ObtenerReceta() == null)
+            return false;
 
-        pedidoActual = recetasDisponibles[indice];
+        clienteActual = cliente;
+        pedidoActual = cliente.ObtenerReceta();
 
         Debug.Log("Nuevo pedido: " + pedidoActual.ObtenerNombre());
+
         ActualizarHUD();
+
+        return true;
     }
 
     //Borrar esto cuando este el lugar fisico
@@ -43,8 +55,10 @@ public class OrderManager : MonoBehaviour
             pedidoActualTxt.text = "Pedido actual: " +
                 pedidoActual.ObtenerNombre();
         }
-
-        dineroActualTxt.text = "$" + dineroActual.ToString("F2");
+        else
+        {
+            pedidoActualTxt.text = "";
+        }
     }
 
     private void MostrarResultado(string mensaje, Color color)
@@ -68,31 +82,46 @@ public class OrderManager : MonoBehaviour
         resultadoPedidoTxt.text = "";
         rutinaMensaje = null;
     }
-    //
 
-    public bool EntregarPedido(TacoAssembly taco) //procesar el pedido del taco 
+    public bool EntregarPedido(TacoAssembly taco) //procesar el pedido del taco
     {
-        if (pedidoActual == null || taco == null)
+        if (taco == null)
             return false;
+
+        if (pedidoActual == null)
+        {
+            MostrarResultado("No tienes ningun pedido activo", Color.red);
+            return false;
+        }
 
         if (tacoManager.ValidarTaco(taco, pedidoActual, out string motivo))
         {
             Debug.Log("Pedido correcto!");
-            dineroActual += pedidoActual.ObtenerPrecioVenta();
+
+            moneyManager.AgregarDinero(pedidoActual.ObtenerPrecioVenta());
 
             //placeholder
             MostrarResultado(
-      "¡Pedido correcto! +$" + pedidoActual.ObtenerPrecioVenta(),
-      Color.green);
+                "¡Pedido correcto! +$" + pedidoActual.ObtenerPrecioVenta(),
+                Color.green);
 
-            //
-
-            Debug.Log("Dinero total: $" + dineroActual);
+            Debug.Log("Dinero total: $" + moneyManager.ObtenerDineroActual());
 
             Debug.Log("Ganaste $" + pedidoActual.ObtenerPrecioVenta());
 
             Destroy(taco.gameObject);
-            GenerarPedido();
+
+            // El cliente se retira despues de recibir su pedido
+            if (clienteActual != null)
+            {
+                clienteActual.Retirarse();
+            }
+
+            // Limpiamos las referencias del pedido terminado
+            clienteActual = null;
+            pedidoActual = null;
+
+            ActualizarHUD();
 
             return true;
         }
@@ -101,7 +130,6 @@ public class OrderManager : MonoBehaviour
 
         //plahecolder
         MostrarResultado("¡Pedido incorrecto!\n" + motivo, Color.red);
-        //
 
         return false;
     }
