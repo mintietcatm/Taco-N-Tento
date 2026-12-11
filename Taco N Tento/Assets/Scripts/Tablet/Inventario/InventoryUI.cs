@@ -23,6 +23,9 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private GameObject botonRetirarProducto;
     [SerializeField] private Transform puntoSalidaProductos;
 
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
+
     private IngredientData ingredienteSeleccionado;
     private ProductData productoSeleccionado;
 
@@ -193,6 +196,12 @@ public class InventoryUI : MonoBehaviour
         // spawneamos el producto fisico dentro del carrito
         Instantiate(prefab, puntoSalidaProductos.position, puntoSalidaProductos.rotation);
         Debug.Log("Retiraste: " + productoSeleccionado.ObtenerNombre());
+
+        // Notificamos al tutorial antes de limpiar la referencia
+        if (tutorialManager != null)
+        {
+            tutorialManager.RegistrarRetiro(productoSeleccionado);
+        }
 
         productoSeleccionado = null;
         botonRetirarProducto.SetActive(false);

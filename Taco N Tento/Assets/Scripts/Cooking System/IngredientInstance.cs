@@ -18,10 +18,14 @@ public class IngredientInstance : MonoBehaviour
 
     [SerializeField] private bool isCooking = false;
 
-    private bool estaEnComal; //para que la barrita no desaparezca cuando se quema el ingrediente. 
+    private bool estaEnComal; //para que la barrita no desaparezca cuando se quema el ingrediente.
+
+    private TutorialManager tutorialManager;
 
     private void Awake()
     {
+        tutorialManager = FindFirstObjectByType<TutorialManager>();
+
         if (datosInteractuables == null) //si no hay datos interactuables
         {
             return;
@@ -39,7 +43,8 @@ public class IngredientInstance : MonoBehaviour
         {
             return;
         }
-            tiempoAcumulado += Time.deltaTime;
+
+        tiempoAcumulado += Time.deltaTime;
 
         if (tiempoAcumulado >= ingrediente.ObtenerTiempoQuemado()) //se quemo :c
         {
@@ -94,22 +99,31 @@ public class IngredientInstance : MonoBehaviour
 
         if (estadoActual == EstadoIngrediente.SinPreparar) //si el ingrediente ya esta cocinado o quemado
         {
-            
-        estadoActual = EstadoIngrediente.EnPreparacion; //cambiamos el estado a en preparacion
+            estadoActual = EstadoIngrediente.EnPreparacion; //cambiamos el estado a en preparacion
         }
 
         return true;
     }
 
-
     public void DetenerCoccion()
     {
+        bool estabaEnComal = estaEnComal;
+
         isCooking = false;
         estaEnComal = false;
 
         if (estadoActual == EstadoIngrediente.EnPreparacion)
         {
             estadoActual = EstadoIngrediente.SinPreparar;
+        }
+
+        // Registramos la coccion cuando retiramos el ingrediente listodel comal, no mientras todavia se puede quemar
+        // 
+        if (estabaEnComal &&
+            estadoActual == EstadoIngrediente.Listo &&
+            tutorialManager != null)
+        {
+            tutorialManager.RegistrarCoccion(ingrediente);
         }
     }
 

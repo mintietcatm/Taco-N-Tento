@@ -20,6 +20,9 @@ public class Tablet : MonoBehaviour
     [Header("Ajustes")]
     [SerializeField] private float velocidadDeLaTransicion = 5f;
 
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
+
     //guardamos los valores originales de la camara para cuando dejemos de interactuar con la tabelt
 
     private Vector3 posOriginal;
@@ -88,6 +91,12 @@ public class Tablet : MonoBehaviour
         usandoTablet = true; //pues si estamos usando la tablet
 
         BloquearControles();
+        // Avanzamos el tutorial al abrir la tablet
+        if (tutorialManager != null)
+        {
+            tutorialManager.CompletarEtapa(
+                TutorialManager.EtapaTutorial.Bienvenida);
+        }
 
         //movemos la camara al punto que habiamos declarado
         StartCoroutine(MoverCamara(camaraFocusPoint.position, camaraFocusPoint.rotation)); //una corutina!! wowwwwwwwwwww las clases me sirvieron de algoo wowwwwwwwwwwwwww aprendi wowwwwwwwwww

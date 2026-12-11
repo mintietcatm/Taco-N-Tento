@@ -14,6 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CustomerData
   nombreCliente: Juan
   modelo: {fileID: 0}
-  dialogo: "Buenas tardes. \xBFMe podr\xEDa preparar un taco de res en tortilla de
-    ma\xEDz, por favor?"
-  recetaSolicitada: {fileID: 11400000, guid: bb16b36cead4cae47ad989aa9ce6c26f, type: 2}
+  pedidosDisponibles:
+  - receta: {fileID: 11400000, guid: bb16b36cead4cae47ad989aa9ce6c26f, type: 2}
+    dialogo: "Buenas tardes. \xBFMe podr\xEDa preparar un taco de res en tortilla
+      de ma\xEDz, por favor?"
+  - receta: {fileID: 11400000, guid: 605098bd34639b74cbf7662763b4f260, type: 2}
+    dialogo: "Buenas tardes. \xBFMe podr\xEDa poner un taco de res? Pero con tortilla
+      de harina."
+  - receta: {fileID: 11400000, guid: 14ac64101e7d3f04eacc658bce5a1578, type: 2}
+    dialogo: "Buenas tardes. \xBFMe podr\xEDa preparar un taco al pastor en tortilla
+      de ma\xEDz? Por favor."
+  - receta: {fileID: 11400000, guid: 412303739beff29488c1627481c529e8, type: 2}
+    dialogo: Buenas tardes, me da un taco de pastor con tortilla de harina.
+  dialogoCorrecto: "\xA1Gracias! Me alegraste el dia"
+  dialogoIncorrecto: Esto no era lo que pedi...

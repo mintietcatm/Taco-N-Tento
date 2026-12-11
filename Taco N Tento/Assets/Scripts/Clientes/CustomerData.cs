@@ -7,11 +7,16 @@ public class CustomerData : ScriptableObject
     [SerializeField] private string nombreCliente;
     [SerializeField] private GameObject modelo;
 
-    [Header("Pedido")]
-    [TextArea(3, 5)] //para que este mas grande el area de texto pa poner los dialogos. cuando puedas ponlo en la descripcion de los ingredientes tambien pslss
-    [SerializeField] private string dialogo;
+    [Header("Variantes de pedido")]
+    [SerializeField] private VariantePedido[] pedidosDisponibles;
 
-    [SerializeField] private TacoRecipeData recetaSolicitada;
+    [Header("Respuestas del cliente")]
+
+    [TextArea(2, 4)]
+    [SerializeField] private string dialogoCorrecto;
+
+    [TextArea(2, 4)]
+    [SerializeField] private string dialogoIncorrecto;
 
     public string ObtenerNombre()
     {
@@ -23,13 +28,37 @@ public class CustomerData : ScriptableObject
         return modelo;
     }
 
-    public string ObtenerDialogo()
+    public VariantePedido ObtenerPedidoAleatorio()
     {
-        return dialogo;
+        // Revisamos que existan pedidos disponibles
+        if (pedidosDisponibles == null || pedidosDisponibles.Length == 0)
+        {
+            Debug.LogWarning("El cliente no tiene pedidos disponibles");
+            return null;
+        }
+
+        // Seleccionamos una variante aleatoria
+        int indice = Random.Range(0, pedidosDisponibles.Length);
+
+        return pedidosDisponibles[indice];
     }
 
-    public TacoRecipeData ObtenerReceta()
+    public string ObtenerDialogoCorrecto()
     {
-        return recetaSolicitada;
+        return dialogoCorrecto;
     }
+
+    public string ObtenerDialogoIncorrecto()
+    {
+        return dialogoIncorrecto;
+    }
+}
+
+[System.Serializable]
+public class VariantePedido
+{
+    public TacoRecipeData receta;
+
+    [TextArea(3, 5)] //para que este mas grande el area de texto pa poner los dialogos. cuando puedas ponlo en la descripcion de los ingredientes tambien pslss
+    public string dialogo;
 }

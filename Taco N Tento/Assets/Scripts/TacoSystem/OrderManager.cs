@@ -47,6 +47,16 @@ public class OrderManager : MonoBehaviour
         return true;
     }
 
+    // Comprobamos si el taco armado coincide con el pedido
+    // sin entregarlo ni cobrar dinero
+    public bool TacoCoincideConPedido(TacoAssembly taco)
+    {
+        if (taco == null || pedidoActual == null)
+            return false;
+
+        return tacoManager.ValidarTaco(taco, pedidoActual, out _);
+    }
+
     //Borrar esto cuando este el lugar fisico
     private void ActualizarHUD()
     {
@@ -111,10 +121,10 @@ public class OrderManager : MonoBehaviour
 
             Destroy(taco.gameObject);
 
-            // El cliente se retira despues de recibir su pedido
+            // El cliente agradece por su pedido
             if (clienteActual != null)
             {
-                clienteActual.Retirarse();
+                clienteActual.MostrarResultadoPedido(true);
             }
 
             // Limpiamos las referencias del pedido terminado
@@ -130,6 +140,12 @@ public class OrderManager : MonoBehaviour
 
         //plahecolder
         MostrarResultado("¡Pedido incorrecto!\n" + motivo, Color.red);
+
+        // El cliente nos avisa que su pedido es incorrecto
+        if (clienteActual != null)
+        {
+            clienteActual.MostrarResultadoPedido(false);
+        }
 
         return false;
     }

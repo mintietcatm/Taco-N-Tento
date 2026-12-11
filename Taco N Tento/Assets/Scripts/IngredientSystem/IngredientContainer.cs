@@ -7,7 +7,9 @@ public class IngredientContainer : MonoBehaviour
     [SerializeField] private int cantidadActual = 0;
 
     [SerializeField] private IngredientInventory inventario;
-  
+
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
 
     //bool para checar si el contenedor puede recibir un ingrediente
     public bool PuedeRecibirIngrediente(IngredientData ingrediente)
@@ -61,7 +63,6 @@ public class IngredientContainer : MonoBehaviour
         }
 
         return true;
-
     }
 
     public bool RellenarRecipiente(IngredientData ingrediente)
@@ -82,6 +83,12 @@ public class IngredientContainer : MonoBehaviour
         {
             ingredienteActual = ingrediente;
             cantidadActual += cantidadATransferir;
+
+            // Notificamos al tutorial que rellenamos el recipiente
+            if (tutorialManager != null)
+            {
+                tutorialManager.RegistrarAbastecimiento(ingrediente);
+            }
 
             return true;
         }
@@ -111,6 +118,7 @@ public class IngredientContainer : MonoBehaviour
         bool resultado = AgregarPorcion(ingredienteActual);
         Debug.Log($"bool: {resultado}. Cantidad: {cantidadActual}");
     }
+
     [ContextMenu("Probar quitar porcion")]
     private void ProbarQuitarPorcion()
     {

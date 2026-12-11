@@ -6,6 +6,8 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private MoneyManager moneyManager;
     [SerializeField] private DeliveryTruck camion;
 
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
     public bool ComprarProducto(ProductData producto)
     {
         if (producto == null) //cheacmos que exista el producto
@@ -36,6 +38,12 @@ public class ShopManager : MonoBehaviour
         camion.AgregarProducto(producto);
 
         Debug.Log("Compraste: " + producto.ObtenerNombre());
+
+        // Notificamos al tutorial de la compra exitosa
+        if (tutorialManager != null)
+        {
+            tutorialManager.RegistrarCompra(producto);
+        }
 
         return true;
     }

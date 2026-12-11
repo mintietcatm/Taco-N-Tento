@@ -6,6 +6,9 @@ public class CuttingBoard : MonoBehaviour
     [SerializeField] private ProductInstance productoActual; //almacena que producto estamos cortando
     [SerializeField] private InventoryNotificationUI notificacionUI; //ui de notificacion
 
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
+
     public bool ColocarProducto(ProductInstance producto)
     {
         if (productoActual != null || producto == null)
@@ -70,6 +73,16 @@ public class CuttingBoard : MonoBehaviour
         }
 
         inventario.AgregarIngredientes(ingredienteResultado, porcionesACortar);
+        // Notificamos al tutorial que cortamos un ingrediente
+        if (tutorialManager == null)
+        {
+            tutorialManager = FindFirstObjectByType<TutorialManager>();
+        }
+
+        if (tutorialManager != null)
+        {
+            tutorialManager.RegistrarPreparacion(ingredienteResultado);
+        }
 
         // mostramos las porciones agregadas al inventario en el ui
         if (notificacionUI != null)

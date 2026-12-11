@@ -6,6 +6,9 @@ public class DeliveryZone : MonoBehaviour
     [SerializeField] private ProductInventory inventario;
     [SerializeField] private BoxCollider zonaDelCarrito;
 
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
+
     public bool CajaDentroDelCarrito(DeliveryBox caja)
     {
         if (caja == null || zonaDelCarrito == null)
@@ -46,6 +49,12 @@ public class DeliveryZone : MonoBehaviour
             inventario.AgregarProductos(producto, 1);
 
             Debug.Log("Recibiste: " + producto.ObtenerNombre());
+
+            // Notificamos al tutorial del producto almacenado
+            if (tutorialManager != null)
+            {
+                tutorialManager.RegistrarAlmacenamiento(producto);
+            }
         }
 
         Destroy(caja.gameObject);

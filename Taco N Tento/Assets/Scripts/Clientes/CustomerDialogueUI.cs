@@ -21,7 +21,12 @@ public class CustomerDialogueUI : MonoBehaviour
     [Header("Pedidos")]
     [SerializeField] private OrderManager orderManager;
 
+    [Header("Tutorial")]
+    [SerializeField] private TutorialManager tutorialManager;
+
     private Customer clienteActual;
+    private bool mostrandoResultado = false;
+    private bool pedidoCorrecto = false;
 
     private void Start()
     {
@@ -54,6 +59,31 @@ public class CustomerDialogueUI : MonoBehaviour
         if (clienteActual == null)
             return;
 
+        // Si estamos mostrando la respuesta del cliente
+        if (mostrandoResultado)
+        {
+            bool finalizarTutorial = pedidoCorrecto;
+
+            // Si el pedido fue correcto, el cliente se retira
+            if (pedidoCorrecto)
+            {
+                clienteActual.Retirarse();
+            }
+
+            mostrandoResultado = false;
+            pedidoCorrecto = false;
+
+            CerrarDialogo();
+
+            // Finalizamos el tutorial despues de cerrar el dialogo
+            if (finalizarTutorial && tutorialManager != null)
+            {
+                tutorialManager.RegistrarPedidoCompletado();
+            }
+
+            return;
+        }
+
         // Solamente aceptamos el pedido una vez
         if (!clienteActual.PedidoAceptado())
         {
@@ -61,6 +91,11 @@ public class CustomerDialogueUI : MonoBehaviour
                 return;
 
             clienteActual.AceptarPedido();
+
+            if (tutorialManager != null)
+            {
+                tutorialManager.RegistrarPedidoAceptado();
+            }
         }
 
         CerrarDialogo();
@@ -73,6 +108,22 @@ public class CustomerDialogueUI : MonoBehaviour
         DesbloquearControles();
 
         clienteActual = null;
+    }
+
+    public void MostrarResultado(Customer cliente, string respuesta, bool correcto)
+    {
+        clienteActual = cliente;
+
+        mostrandoResultado = true;
+        pedidoCorrecto = correcto;
+
+        nombreClienteTxt.text = cliente.ObtenerNombre();
+        dialogoTxt.text = respuesta;
+        textoBoton.text = "Continuar";
+
+        BloquearControles();
+
+        panelDialogo.SetActive(true);
     }
 
     #region Controles del jugador
